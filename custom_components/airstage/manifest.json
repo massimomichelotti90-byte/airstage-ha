@@ -3,9 +3,10 @@
   "name": "Fujitsu AIRSTAGE Cloud",
   "codeowners": ["@massimomichelotti90-byte"],
   "config_flow": true,
+  "dependencies": ["http"],
   "documentation": "https://github.com/massimomichelotti90-byte/airstage-ha",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/massimomichelotti90-byte/airstage-ha/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

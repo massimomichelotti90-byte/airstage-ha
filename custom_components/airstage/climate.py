@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import InvalidAuth, parameter_map, target_celsius, temperature_celsius
-from .const import DOMAIN, HA_MODES, OP_MODES
+from .const import DOMAIN, FAN_MODES, HA_MODES, OP_MODES
 from .coordinator import AirstageCoordinator
 
 
@@ -59,11 +59,15 @@ class AirstageClimate(CoordinatorEntity[AirstageCoordinator], ClimateEntity):
         return parameter_map(self.coordinator.data.get(self._device_id, {}))
 
     @property
-    def hvac_mode(self) -> HVACMode:
-        if self._params.get("iu_onoff") == "0":
+    def hvac_mode(self) -> HVACMode | None:
+        params = self._params
+        power = str(params.get("iu_onoff"))
+        if power == "0":
             return HVACMode.OFF
-        mode = OP_MODES.get(self._params.get("iu_op_mode", ""))
-        return HVACMode(mode) if mode else HVACMode.AUTO
+        if power != "1":
+            return None
+        mode = OP_MODES.get(str(params.get("iu_op_mode")))
+        return HVACMode(mode) if mode else None
 
     @property
     def current_temperature(self) -> float | None:
@@ -72,6 +76,11 @@ class AirstageClimate(CoordinatorEntity[AirstageCoordinator], ClimateEntity):
     @property
     def target_temperature(self) -> float | None:
         return target_celsius(self._params.get("iu_set_tmp"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        fan_mode = FAN_MODES.get(str(self._params.get("iu_fan_spd")))
+        return {"airstage_fan_mode": fan_mode} if fan_mode is not None else {}
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         if hvac_mode == HVACMode.OFF:

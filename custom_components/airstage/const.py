@@ -19,3 +19,4 @@ REGIONS = {
 
 OP_MODES = {"0": "auto", "1": "cool", "2": "dry", "3": "fan_only", "4": "heat"}
 HA_MODES = {value: key for key, value in OP_MODES.items()}
+FAN_MODES = {"0": "auto", "2": "quiet", "5": "low", "8": "medium", "11": "high"}

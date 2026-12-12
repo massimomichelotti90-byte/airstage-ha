@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
@@ -12,6 +15,15 @@ from .const import CONF_BASE_URL, CONF_COUNTRY, CONF_LANGUAGE, DOMAIN
 from .coordinator import AirstageCoordinator
 
 PLATFORMS = [Platform.CLIMATE, Platform.SENSOR]
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Serve the optional dashboard card once for all config entries."""
+    card = Path(__file__).parent / "frontend" / "airstage-card.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/airstage/airstage-card.js", str(card), False),
+    ])
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
